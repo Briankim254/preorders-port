@@ -4,7 +4,6 @@ import { admin } from "better-auth/plugins";
 import { db } from "./db";
 import { dash } from "@better-auth/infra";
 import * as schema from "./schema";
-import da from "zod/v4/locales/da.cjs";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {

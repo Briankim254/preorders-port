@@ -4,7 +4,28 @@
       "Bash(npm --version)",
       "Bash(npx --version)",
       "Bash(export PATH=\"$HOME/.nvm/versions/node/v20.20.1/bin:$PATH\")",
-      "Bash(npx create-next-app@latest . --typescript --app --tailwind --eslint --no-src-dir --import-alias=\"@/*\" --no-turbopack)"
+      "Bash(npx create-next-app@latest . --typescript --app --tailwind --eslint --no-src-dir --import-alias=\"@/*\" --no-turbopack)",
+      "Bash(npx shadcn@latest init --preset b6t6BGGMy --template next --pointer)",
+      "Bash(npm install *)",
+      "Bash(npx shadcn@latest add card input label form select table badge dropdown-menu sheet dialog tabs skeleton switch separator avatar popover command sonner progress textarea)",
+      "Bash(echo \"v20.20.1\" > /Users/tech/Developer/Gnovation/blankets-preorder-port/.nvmrc && cat /Users/tech/Developer/Gnovation/blankets-preorder-port/app/globals.css | head -60)",
+      "Bash(mkdir -p /Users/tech/Developer/Gnovation/blankets-preorder-port/app/\\\\\\(auth\\\\\\)/login)",
+      "Bash(mkdir -p /Users/tech/Developer/Gnovation/blankets-preorder-port/components/forms)",
+      "Bash(mkdir -p \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/orders/export\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/orders/[orderNo]/status\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/orders/[orderNo]/payment-status\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/orders/[orderNo]/resend-email\")",
+      "Bash(mkdir -p \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/\\(admin\\)/orders/[orderNo]\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/components/tables\")",
+      "Bash(mkdir -p \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/products/[id]/stock\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/categories/[id]\")",
+      "Bash(mkdir -p \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/\\(admin\\)/products/new\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/\\(admin\\)/products/[id]\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/\\(admin\\)/products/categories\")",
+      "Bash(mkdir -p \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/shops/[id]\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/vip/tables/bulk-release-expired\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/vip/tables/[id]/release\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/vip/seating-summary\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/payments/failed\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/transactions\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/waitlist/export\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/waitlist/[id]\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/car-passes/[id]\" \"/Users/tech/Developer/Gnovation/blankets-preorder-port/app/api/admin/car-passes/allocations\")",
+      "Bash(npm run *)",
+      "Bash(echo \"PID: $!\")",
+      "Bash(cat /tmp/bnw-dev.log)",
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "Bash(curl -s -o /dev/null -w \"%{http_code} %{redirect_url}\" http://localhost:3000/)",
+      "Bash(curl -sv http://localhost:3000/)",
+      "Bash(curl -sv http://localhost:3000/dashboard)",
+      "Bash(curl -s http://localhost:3000/login)",
+      "Bash(npx tsx *)",
+      "Bash(grep -v \"^$\")"
     ]
   }
 }

@@ -1,0 +1,217 @@
+create table bnw_stage.car_passes
+(
+    id          int auto_increment
+        primary key,
+    pass_code   varchar(10)                                                                  not null comment 'e.g., CP01, CP02, etc.',
+    status      enum ('available', 'allocated', 'used', 'expired') default 'available'       null comment 'Tracks the state of each car pass',
+    description text                                                                         null comment 'Optional description (e.g., special notes)',
+    created_at  timestamp                                          default CURRENT_TIMESTAMP null,
+    updated_at  timestamp                                          default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP,
+    constraint pass_code
+        unique (pass_code)
+)
+    comment 'Manages available car passes' collate = utf8mb4_unicode_ci;
+
+create index idx_pass_code
+    on bnw_stage.car_passes (pass_code);
+
+create index idx_status
+    on bnw_stage.car_passes (status);
+
+create table bnw_stage.customer_wailtlist
+(
+    id          int auto_increment
+        primary key,
+    user_name   varchar(45)                          null,
+    user_email  varchar(45)                          null,
+    user_phone  varchar(45)                          null,
+    created_at  timestamp  default CURRENT_TIMESTAMP null,
+    allow_sms   tinyint(1) default 0                 null,
+    allow_email tinyint(1) default 1                 null,
+    constraint user_email_UNIQUE
+        unique (user_email),
+    constraint user_phone_UNIQUE
+        unique (user_phone)
+);
+
+create table bnw_stage.order_items
+(
+    id         int auto_increment
+        primary key,
+    product_id int                                 null,
+    order_id   int                                 null,
+    quantity   int                                 null,
+    price      decimal(10, 2)                      null,
+    created_at timestamp default CURRENT_TIMESTAMP null
+);
+
+create table bnw_stage.order_payments
+(
+    id                  int auto_increment
+        primary key,
+    order_ref           varchar(45)                           null,
+    trx_id              varchar(100)                          null,
+    trx_res             text                                  null,
+    payment_status      enum ('success', 'partial', 'failed') null,
+    payment_status_code varchar(45)                           null,
+    payment_status_desc varchar(255)                          null,
+    payment_method      enum ('mpesa', 'card')                null,
+    payment_total       decimal(10, 2)                        null,
+    created_at          timestamp default CURRENT_TIMESTAMP   null,
+    updated_at          timestamp                             null on update CURRENT_TIMESTAMP
+);
+
+create table bnw_stage.orders
+(
+    id              int auto_increment
+        primary key,
+    order_no        varchar(45)                                                                                     not null,
+    table_code      varchar(10)                                                                                     null,
+    total           decimal(10, 2)                                                                                  null,
+    payment_status  varchar(45)                                                                                     null,
+    order_status    enum ('pending', 'processing', 'fulfilled', 'cancelled', 'confirmed') default 'pending'         null,
+    customer_name   varchar(45)                                                                                     null,
+    email           varchar(45)                                                                                     null,
+    phone           varchar(45)                                                                                     null,
+    email_sent      varchar(45)                                                                                     null,
+    shop_id         int                                                                                             null,
+    created_at      timestamp                                                             default CURRENT_TIMESTAMP null,
+    updated_at      timestamp                                                                                       null on update CURRENT_TIMESTAMP,
+    parent_order_id int                                                                                             null,
+    is_parent       tinyint(1)                                                            default 0                 null
+);
+
+create table bnw_stage.booking_car_passes
+(
+    id           int auto_increment
+        primary key,
+    order_id     int                                 not null comment 'Reference to orders table',
+    car_pass_id  int                                 not null comment 'Reference to car_passes table',
+    allocated_at timestamp default CURRENT_TIMESTAMP null,
+    used_at      timestamp                           null comment 'When the car pass was actually used',
+    expires_at   timestamp                           null comment 'When the car pass becomes invalid',
+    notes        text                                null comment 'Additional information about allocation',
+    created_at   timestamp default CURRENT_TIMESTAMP null,
+    updated_at   timestamp default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP,
+    constraint unique_car_pass_allocation
+        unique (car_pass_id),
+    constraint booking_car_passes_ibfk_1
+        foreign key (order_id) references bnw_stage.orders (id)
+            on delete cascade,
+    constraint booking_car_passes_ibfk_2
+        foreign key (car_pass_id) references bnw_stage.car_passes (id)
+)
+    comment 'Tracks allocation of car passes to bookings' collate = utf8mb4_unicode_ci;
+
+create index idx_allocated_at
+    on bnw_stage.booking_car_passes (allocated_at);
+
+create index idx_order_id
+    on bnw_stage.booking_car_passes (order_id);
+
+create table bnw_stage.product_categories
+(
+    id         int auto_increment
+        primary key,
+    section    enum ('bar', 'merchandise', 'vip')  not null,
+    name       varchar(100)                        not null,
+    slug       varchar(100)                        not null,
+    created_at timestamp default CURRENT_TIMESTAMP null,
+    constraint slug
+        unique (slug)
+);
+
+create table bnw_stage.shops
+(
+    id         int auto_increment,
+    name       varchar(45)                          null,
+    slug       varchar(45)                          not null,
+    is_active  tinyint(1) default 1                 null,
+    created_at timestamp  default CURRENT_TIMESTAMP null,
+    primary key (id, slug),
+    constraint slug_UNIQUE
+        unique (slug)
+);
+
+create table bnw_stage.products
+(
+    id             int auto_increment
+        primary key,
+    category_id    int                                  not null,
+    shop           varchar(45)                          null,
+    name           varchar(255)                         not null,
+    slug           varchar(255)                         not null,
+    price          decimal(10, 2)                       not null,
+    discount_price decimal(10, 2)                       null,
+    stock          int        default 0                 not null,
+    is_active      tinyint(1) default 1                 null,
+    created_at     timestamp  default CURRENT_TIMESTAMP null,
+    updated_at     timestamp  default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP,
+    constraint slug
+        unique (slug),
+    constraint products_ibfk_1
+        foreign key (category_id) references bnw_stage.product_categories (id),
+    constraint products_ibfk_2
+        foreign key (shop) references bnw_stage.shops (slug)
+);
+
+create index category_id
+    on bnw_stage.products (category_id);
+
+create index products_ibfk_2_idx
+    on bnw_stage.products (shop);
+
+create table bnw_stage.transactions
+(
+    id           int auto_increment
+        primary key,
+    reference    varchar(45)                         null,
+    payment_desc varchar(45)                         null,
+    trans_code   varchar(45)                         null,
+    trans_amount decimal(10, 2)                      null,
+    created_at   timestamp default CURRENT_TIMESTAMP null
+);
+
+create table bnw_stage.vip_product_details
+(
+    product_id    int  not null
+        primary key,
+    description   text null,
+    seats         int  not null,
+    initial_stock int  not null,
+    badge         json not null,
+    constraint vip_product_details_ibfk_1
+        foreign key (product_id) references bnw_stage.products (id)
+            on delete cascade
+);
+
+create table bnw_stage.vip_product_inclusions
+(
+    id         int auto_increment
+        primary key,
+    product_id int           not null,
+    label      varchar(255)  not null,
+    value      text          not null,
+    sort_order int default 0 null,
+    constraint vip_product_inclusions_ibfk_1
+        foreign key (product_id) references bnw_stage.products (id)
+            on delete cascade
+);
+
+create index product_id
+    on bnw_stage.vip_product_inclusions (product_id);
+
+create table bnw_stage.vip_tables_inventory
+(
+    id                  bigint auto_increment
+        primary key,
+    table_code          varchar(10)                                                null,
+    pool                enum ('reserved', 'general')                               null,
+    status              enum ('available', 'reserved', 'sold') default 'available' null,
+    assigned_product_id bigint                                                     null,
+    reserved_by_order   bigint                                                     null,
+    reserved_at         datetime                                                   null,
+    constraint table_code
+        unique (table_code)
+);
+

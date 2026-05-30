@@ -7,7 +7,10 @@ import { sql, eq, and, gte, lte, like, or, desc, asc } from "drizzle-orm";
 export async function GET(req: NextRequest) {
   const authResult = await requireRole(req.headers, "staff");
   if ("error" in authResult) {
-    return NextResponse.json({ error: authResult.error }, { status: authResult.status });
+    return NextResponse.json(
+      { error: authResult.error },
+      { status: authResult.status },
+    );
   }
 
   const sp = req.nextUrl.searchParams;
@@ -23,7 +26,8 @@ export async function GET(req: NextRequest) {
 
   const conditions = [];
   if (shopId) conditions.push(eq(orders.shopId, parseInt(shopId)));
-  if (orderStatus) conditions.push(eq(orders.orderStatus, orderStatus as "pending"));
+  if (orderStatus)
+    conditions.push(eq(orders.orderStatus, orderStatus as "pending"));
   if (paymentStatus) conditions.push(eq(orders.paymentStatus, paymentStatus));
   if (from) conditions.push(gte(orders.createdAt, new Date(from)));
   if (to) {
@@ -37,8 +41,8 @@ export async function GET(req: NextRequest) {
         like(orders.orderNo, `%${search}%`),
         like(orders.customerName, `%${search}%`),
         like(orders.phone, `%${search}%`),
-        like(orders.email, `%${search}%`)
-      )
+        like(orders.email, `%${search}%`),
+      ),
     );
   }
 
@@ -46,8 +50,26 @@ export async function GET(req: NextRequest) {
 
   const [rows, total] = await Promise.all([
     db
-      .select()
+      .select({
+        id: orders.id,
+        orderNo: orders.orderNo,
+        tableCode: orders.tableCode,
+        total: orders.total,
+        paymentStatus: orders.paymentStatus,
+        orderStatus: orders.orderStatus,
+        customerName: orders.customerName,
+        email: orders.email,
+        phone: orders.phone,
+        emailSent: orders.emailSent,
+        shopId: orders.shopId,
+        shopName: shops.name,
+        createdAt: orders.createdAt,
+        updatedAt: orders.updatedAt,
+        parentOrderId: orders.parentOrderId,
+        isParent: orders.isParent,
+      })
       .from(orders)
+      .leftJoin(shops, eq(orders.shopId, shops.id))
       .where(where)
       .orderBy(desc(orders.createdAt))
       .limit(limit)

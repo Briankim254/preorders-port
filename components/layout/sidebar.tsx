@@ -6,9 +6,8 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { navItems } from "./nav-items";
+import { navSections } from "./nav-items";
 import Logo from "@/assets/bw_logo.webp";
-
 
 type Role = "superadmin" | "admin" | "staff";
 const roleRank: Record<Role, number> = { staff: 0, admin: 1, superadmin: 2 };
@@ -21,40 +20,52 @@ type SidebarProps = {
 
 function NavLinks({ role, onClose }: { role: Role; onClose?: () => void }) {
   const pathname = usePathname();
+  let animIndex = 0;
 
   return (
-    <nav className="flex flex-col gap-0.5 px-3">
-      {navItems
-        .filter((item) => {
+    <nav className="flex flex-col gap-1 px-3">
+      {navSections.map((section) => {
+        const visibleItems = section.items.filter((item) => {
           if (!item.minRole) return true;
           return roleRank[role] >= roleRank[item.minRole];
-        })
-        .map((item, i) => {
-          const active =
-            pathname === item.href || pathname.startsWith(item.href + "/");
-          return (
-            <motion.div
-              key={item.href}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.04, duration: 0.2 }}
-            >
-              <Link
-                href={item.href}
-                onClick={onClose}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                )}
-              >
-                <item.icon className="h-4 w-4 shrink-0" />
-                {item.label}
-              </Link>
-            </motion.div>
-          );
-        })}
+        });
+        if (visibleItems.length === 0) return null;
+
+        return (
+          <div key={section.title} className="mb-2">
+            <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+              {section.title}
+            </p>
+            {visibleItems.map((item) => {
+              const idx = animIndex++;
+              const active =
+                pathname === item.href || pathname.startsWith(item.href + "/");
+              return (
+                <motion.div
+                  key={item.href}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.04, duration: 0.2 }}
+                >
+                  <Link
+                    href={item.href}
+                    onClick={onClose}
+                    className={cn(
+                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                    )}
+                  >
+                    <item.icon className="h-4 w-4 shrink-0" />
+                    {item.label}
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </div>
+        );
+      })}
     </nav>
   );
 }
@@ -85,7 +96,11 @@ export function Sidebar({ role }: Pick<SidebarProps, "role">) {
   );
 }
 
-export function MobileSidebar({ role, mobileOpen, onMobileClose }: SidebarProps) {
+export function MobileSidebar({
+  role,
+  mobileOpen,
+  onMobileClose,
+}: SidebarProps) {
   return (
     <AnimatePresence>
       {mobileOpen && (

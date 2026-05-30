@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DataTable, Column } from "@/components/tables/data-table";
-import { formatKES, formatDate } from "@/lib/utils";
+import { formatKES, formatDateTime, maskPhone } from "@/lib/utils";
 
 type Order = {
   id: number;
@@ -28,10 +28,14 @@ type Order = {
   paymentStatus: string | null;
   orderStatus: string | null;
   shopId: number | null;
+  shopName: string | null;
   createdAt: Date | null;
 };
 
-const STATUS_BADGE: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+const STATUS_BADGE: Record<
+  string,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
   pending: "outline",
   confirmed: "default",
   processing: "secondary",
@@ -39,7 +43,10 @@ const STATUS_BADGE: Record<string, "default" | "secondary" | "destructive" | "ou
   cancelled: "destructive",
 };
 
-const PAYMENT_BADGE: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+const PAYMENT_BADGE: Record<
+  string,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
   success: "default",
   failed: "destructive",
   expired: "outline",
@@ -50,7 +57,9 @@ const columns: Column<Order>[] = [
   {
     key: "orderNo",
     header: "Order",
-    cell: (row) => <span className="font-mono font-medium text-xs">{row.orderNo}</span>,
+    cell: (row) => (
+      <span className="font-mono font-medium text-xs">{row.orderNo}</span>
+    ),
   },
   {
     key: "customer",
@@ -58,27 +67,51 @@ const columns: Column<Order>[] = [
     cell: (row) => (
       <div>
         <p className="text-sm font-medium">{row.customerName ?? "—"}</p>
-        <p className="text-xs text-muted-foreground">{row.phone}</p>
+        <p className="text-xs text-muted-foreground">{maskPhone(row.phone)}</p>
       </div>
     ),
   },
   {
+    key: "shop",
+    header: "Shop",
+    cell: (row) =>
+      row.shopName ? (
+        <Badge variant="secondary" className="text-xs capitalize">
+          {row.shopName}
+        </Badge>
+      ) : (
+        "—"
+      ),
+  },
+  {
     key: "tableCode",
     header: "Table",
-    cell: (row) => row.tableCode ? (
-      <Badge variant="outline" className="font-mono text-xs">{row.tableCode}</Badge>
-    ) : "—",
+    cell: (row) =>
+      row.tableCode ? (
+        <Badge variant="outline" className="font-mono text-xs">
+          {row.tableCode}
+        </Badge>
+      ) : (
+        "—"
+      ),
   },
   {
     key: "total",
     header: "Amount",
-    cell: (row) => <span className="font-semibold text-sm">{formatKES(row.total ? parseFloat(row.total) : null)}</span>,
+    cell: (row) => (
+      <span className="font-semibold text-sm">
+        {formatKES(row.total ? parseFloat(row.total) : null)}
+      </span>
+    ),
   },
   {
     key: "paymentStatus",
     header: "Payment",
     cell: (row) => (
-      <Badge variant={PAYMENT_BADGE[row.paymentStatus ?? ""] ?? "outline"} className="text-xs capitalize">
+      <Badge
+        variant={PAYMENT_BADGE[row.paymentStatus ?? ""] ?? "outline"}
+        className="text-xs capitalize"
+      >
         {row.paymentStatus ?? "—"}
       </Badge>
     ),
@@ -87,7 +120,10 @@ const columns: Column<Order>[] = [
     key: "orderStatus",
     header: "Status",
     cell: (row) => (
-      <Badge variant={STATUS_BADGE[row.orderStatus ?? ""] ?? "outline"} className="text-xs capitalize">
+      <Badge
+        variant={STATUS_BADGE[row.orderStatus ?? ""] ?? "outline"}
+        className="text-xs capitalize"
+      >
         {row.orderStatus ?? "—"}
       </Badge>
     ),
@@ -95,7 +131,11 @@ const columns: Column<Order>[] = [
   {
     key: "createdAt",
     header: "Date",
-    cell: (row) => <span className="text-xs text-muted-foreground">{formatDate(row.createdAt)}</span>,
+    cell: (row) => (
+      <span className="text-xs text-muted-foreground">
+        {formatDateTime(row.createdAt)}
+      </span>
+    ),
   },
 ];
 
@@ -107,6 +147,7 @@ export function OrdersClient() {
   const [search, setSearch] = useState("");
   const [orderStatus, setOrderStatus] = useState("all");
   const [paymentStatus, setPaymentStatus] = useState("all");
+  const [shopFilter, setShopFilter] = useState("all");
   const [page, setPage] = useState(1);
 
   const fetchOrders = useCallback(async () => {
@@ -115,6 +156,7 @@ export function OrdersClient() {
     if (search) sp.set("search", search);
     if (orderStatus !== "all") sp.set("orderStatus", orderStatus);
     if (paymentStatus !== "all") sp.set("paymentStatus", paymentStatus);
+    if (shopFilter !== "all") sp.set("shopId", shopFilter);
 
     const res = await fetch(`/api/admin/orders?${sp}`);
     if (res.ok) {
@@ -123,7 +165,7 @@ export function OrdersClient() {
       setMeta(json.meta);
     }
     setLoading(false);
-  }, [page, search, orderStatus, paymentStatus]);
+  }, [page, search, orderStatus, paymentStatus, shopFilter]);
 
   useEffect(() => {
     fetchOrders();
@@ -132,7 +174,7 @@ export function OrdersClient() {
   // Reset to page 1 when filters change
   useEffect(() => {
     setPage(1);
-  }, [search, orderStatus, paymentStatus]);
+  }, [search, orderStatus, paymentStatus, shopFilter]);
 
   function handleExport() {
     window.open("/api/admin/orders/export", "_blank");
@@ -183,7 +225,24 @@ export function OrdersClient() {
           </SelectContent>
         </Select>
 
-        <Button variant="outline" size="sm" onClick={handleExport} className="ml-auto">
+        <Select value={shopFilter} onValueChange={setShopFilter}>
+          <SelectTrigger className="w-[140px]">
+            <SelectValue placeholder="Shop" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Shops</SelectItem>
+            <SelectItem value="1">VIP</SelectItem>
+            <SelectItem value="2">Merchandise</SelectItem>
+            <SelectItem value="3">Bar</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleExport}
+          className="ml-auto"
+        >
           <Download className="mr-2 h-4 w-4" />
           Export CSV
         </Button>

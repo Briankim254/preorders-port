@@ -3,7 +3,15 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { Mail, Car, Table2, CheckCircle2, Loader2 } from "lucide-react";
+import {
+  Mail,
+  Car,
+  Table2,
+  CheckCircle2,
+  Loader2,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { formatKES, formatDateTime } from "@/lib/utils";
+import { formatKES, formatDateTime, maskPhone, maskEmail } from "@/lib/utils";
 
 type Props = {
   order: {
@@ -35,7 +43,12 @@ type Props = {
     createdAt: Date | null;
     updatedAt: Date | null;
   };
-  items: { id: number; productName: string | null; quantity: number | null; price: number | null }[];
+  items: {
+    id: number;
+    productName: string | null;
+    quantity: number | null;
+    price: number | null;
+  }[];
   payments: {
     id: number;
     trxId: string | null;
@@ -44,12 +57,30 @@ type Props = {
     paymentTotal: number | null;
     createdAt: Date | null;
   }[];
-  carPasses: { passCode: string; status: string | null; allocatedAt: Date | null }[];
-  tableInfo: { tableCode: string | null; pool: string | null; status: string | null } | null;
-  childOrders: { orderNo: string; total: number | null; orderStatus: string | null }[];
+  carPasses: {
+    passCode: string;
+    status: string | null;
+    allocatedAt: Date | null;
+  }[];
+  tableInfo: {
+    tableCode: string | null;
+    pool: string | null;
+    status: string | null;
+  } | null;
+  childOrders: {
+    orderNo: string;
+    total: number | null;
+    orderStatus: string | null;
+  }[];
 };
 
-const ORDER_STATUSES = ["pending", "confirmed", "processing", "fulfilled", "cancelled"] as const;
+const ORDER_STATUSES = [
+  "pending",
+  "confirmed",
+  "processing",
+  "fulfilled",
+  "cancelled",
+] as const;
 
 export function OrderDetailClient({
   order,
@@ -59,9 +90,12 @@ export function OrderDetailClient({
   tableInfo,
   childOrders,
 }: Props) {
-  const [currentStatus, setCurrentStatus] = useState(order.orderStatus ?? "pending");
+  const [currentStatus, setCurrentStatus] = useState(
+    order.orderStatus ?? "pending",
+  );
   const [saving, setSaving] = useState(false);
   const [resending, setResending] = useState(false);
+  const [showContact, setShowContact] = useState(false);
 
   async function handleStatusChange(newStatus: string) {
     setSaving(true);
@@ -110,7 +144,12 @@ export function OrderDetailClient({
           <Separator orientation="vertical" className="h-10" />
           <div>
             <p className="text-xs text-muted-foreground">Payment</p>
-            <Badge variant={order.paymentStatus === "success" ? "default" : "destructive"} className="mt-0.5">
+            <Badge
+              variant={
+                order.paymentStatus === "success" ? "default" : "destructive"
+              }
+              className="mt-0.5"
+            >
               {order.paymentStatus ?? "—"}
             </Badge>
           </div>
@@ -118,13 +157,25 @@ export function OrderDetailClient({
           <div>
             <p className="text-xs text-muted-foreground">Status</p>
             <div className="flex items-center gap-2 mt-0.5">
-              <Select value={currentStatus} onValueChange={handleStatusChange} disabled={saving}>
+              <Select
+                value={currentStatus}
+                onValueChange={handleStatusChange}
+                disabled={saving}
+              >
                 <SelectTrigger className="h-7 w-[150px] text-xs">
-                  {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <SelectValue />}
+                  {saving ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <SelectValue />
+                  )}
                 </SelectTrigger>
                 <SelectContent>
                   {ORDER_STATUSES.map((s) => (
-                    <SelectItem key={s} value={s} className="text-xs capitalize">
+                    <SelectItem
+                      key={s}
+                      value={s}
+                      className="text-xs capitalize"
+                    >
                       {s}
                     </SelectItem>
                   ))}
@@ -166,32 +217,64 @@ export function OrderDetailClient({
 
         <TabsContent value="info" className="mt-4">
           <Card>
-            <CardContent className="pt-5 grid grid-cols-2 gap-4 text-sm">
-              {[
-                { label: "Name", value: order.customerName },
-                { label: "Email", value: order.email },
-                { label: "Phone", value: order.phone },
-                { label: "Table Code", value: order.tableCode },
-                { label: "Created", value: formatDateTime(order.createdAt) },
-                { label: "Updated", value: formatDateTime(order.updatedAt) },
-              ].map(({ label, value }) => (
-                <div key={label}>
-                  <p className="text-xs text-muted-foreground">{label}</p>
-                  <p className="font-medium mt-0.5">{value ?? "—"}</p>
-                </div>
-              ))}
-              {childOrders.length > 0 && (
-                <div className="col-span-2">
-                  <p className="text-xs text-muted-foreground">Child Orders</p>
-                  <div className="flex gap-2 mt-1 flex-wrap">
-                    {childOrders.map((c) => (
-                      <Badge key={c.orderNo} variant="outline" className="font-mono text-xs">
-                        {c.orderNo} · {c.orderStatus}
-                      </Badge>
-                    ))}
+            <CardContent className="pt-5">
+              <div className="flex items-center justify-between mb-4">
+                <p className="text-sm font-medium text-muted-foreground">
+                  Contact Information
+                </p>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 gap-1.5 text-xs"
+                  onClick={() => setShowContact(!showContact)}
+                >
+                  {showContact ? (
+                    <EyeOff className="h-3.5 w-3.5" />
+                  ) : (
+                    <Eye className="h-3.5 w-3.5" />
+                  )}
+                  {showContact ? "Hide" : "Show"}
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                {[
+                  { label: "Name", value: order.customerName },
+                  {
+                    label: "Email",
+                    value: showContact ? order.email : maskEmail(order.email),
+                  },
+                  {
+                    label: "Phone",
+                    value: showContact ? order.phone : maskPhone(order.phone),
+                  },
+                  { label: "Table Code", value: order.tableCode },
+                  { label: "Created", value: formatDateTime(order.createdAt) },
+                  { label: "Updated", value: formatDateTime(order.updatedAt) },
+                ].map(({ label, value }) => (
+                  <div key={label}>
+                    <p className="text-xs text-muted-foreground">{label}</p>
+                    <p className="font-medium mt-0.5">{value ?? "—"}</p>
                   </div>
-                </div>
-              )}
+                ))}
+                {childOrders.length > 0 && (
+                  <div className="col-span-2">
+                    <p className="text-xs text-muted-foreground">
+                      Child Orders
+                    </p>
+                    <div className="flex gap-2 mt-1 flex-wrap">
+                      {childOrders.map((c) => (
+                        <Badge
+                          key={c.orderNo}
+                          variant="outline"
+                          className="font-mono text-xs"
+                        >
+                          {c.orderNo} · {c.orderStatus}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -200,10 +283,17 @@ export function OrderDetailClient({
           <Card>
             <CardContent className="pt-5 divide-y divide-border">
               {items.map((item) => (
-                <div key={item.id} className="flex justify-between py-3 text-sm">
+                <div
+                  key={item.id}
+                  className="flex justify-between py-3 text-sm"
+                >
                   <div>
-                    <p className="font-medium">{item.productName ?? "Unknown Product"}</p>
-                    <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
+                    <p className="font-medium">
+                      {item.productName ?? "Unknown Product"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Qty: {item.quantity}
+                    </p>
                   </div>
                   <p className="font-semibold">{formatKES(item.price)}</p>
                 </div>
@@ -233,7 +323,9 @@ export function OrderDetailClient({
               </Card>
             ))}
             {payments.length === 0 && (
-              <p className="text-sm text-muted-foreground text-center py-8">No payment records</p>
+              <p className="text-sm text-muted-foreground text-center py-8">
+                No payment records
+              </p>
             )}
           </div>
         </TabsContent>
@@ -255,7 +347,10 @@ export function OrderDetailClient({
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Status</p>
-                    <Badge variant="outline" className="text-xs capitalize mt-0.5">
+                    <Badge
+                      variant="outline"
+                      className="text-xs capitalize mt-0.5"
+                    >
                       {tableInfo.status}
                     </Badge>
                   </div>
@@ -273,10 +368,17 @@ export function OrderDetailClient({
                 </CardHeader>
                 <CardContent className="pt-0 divide-y divide-border">
                   {carPasses.map((cp) => (
-                    <div key={cp.passCode} className="flex justify-between py-2.5 text-sm">
-                      <span className="font-mono font-medium">{cp.passCode}</span>
+                    <div
+                      key={cp.passCode}
+                      className="flex justify-between py-2.5 text-sm"
+                    >
+                      <span className="font-mono font-medium">
+                        {cp.passCode}
+                      </span>
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-xs capitalize">{cp.status}</Badge>
+                        <Badge variant="outline" className="text-xs capitalize">
+                          {cp.status}
+                        </Badge>
                         <span className="text-xs text-muted-foreground">
                           {formatDateTime(cp.allocatedAt)}
                         </span>

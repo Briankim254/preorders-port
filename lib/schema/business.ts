@@ -23,7 +23,7 @@ export const shops = mysqlTable(
     isActive: tinyint("is_active").default(1),
     createdAt: timestamp("created_at").defaultNow(),
   },
-  (t) => [uniqueIndex("slug_UNIQUE").on(t.slug)]
+  (t) => [uniqueIndex("slug_UNIQUE").on(t.slug)],
 );
 
 export const productCategories = mysqlTable(
@@ -35,7 +35,7 @@ export const productCategories = mysqlTable(
     slug: varchar("slug", { length: 100 }).notNull(),
     createdAt: timestamp("created_at").defaultNow(),
   },
-  (t) => [uniqueIndex("slug").on(t.slug)]
+  (t) => [uniqueIndex("slug").on(t.slug)],
 );
 
 export const products = mysqlTable(
@@ -57,7 +57,23 @@ export const products = mysqlTable(
     uniqueIndex("slug").on(t.slug),
     index("category_id").on(t.categoryId),
     index("products_ibfk_2_idx").on(t.shop),
-  ]
+  ],
+);
+
+export const productVariants = mysqlTable(
+  "product_variants",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    productId: int("product_id").notNull(),
+    size: varchar("size", { length: 20 }),
+    stock: int("stock").notNull().default(0),
+    price: decimal("price", { precision: 10, scale: 2 }),
+    sku: varchar("sku", { length: 50 }),
+    isActive: tinyint("is_active").default(1),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow(),
+  },
+  (t) => [index("product_id").on(t.productId)],
 );
 
 export const vipProductDetails = mysqlTable("vip_product_details", {
@@ -77,7 +93,7 @@ export const vipProductInclusions = mysqlTable(
     value: text("value").notNull(),
     sortOrder: int("sort_order").default(0),
   },
-  (t) => [index("product_id").on(t.productId)]
+  (t) => [index("product_id").on(t.productId)],
 );
 
 export const orders = mysqlTable("orders", {
@@ -98,6 +114,7 @@ export const orders = mysqlTable("orders", {
   phone: varchar("phone", { length: 45 }),
   emailSent: varchar("email_sent", { length: 45 }),
   shopId: int("shop_id"),
+  collectionSlot: varchar("collection_slot", { length: 45 }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").onUpdateNow(),
   parentOrderId: int("parent_order_id"),
@@ -110,6 +127,7 @@ export const orderItems = mysqlTable("order_items", {
   orderId: int("order_id"),
   quantity: int("quantity"),
   price: decimal("price", { precision: 10, scale: 2 }),
+  variantId: int("variant_id"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -155,7 +173,7 @@ export const carPasses = mysqlTable(
     uniqueIndex("pass_code").on(t.passCode),
     index("idx_pass_code").on(t.passCode),
     index("idx_status").on(t.status),
-  ]
+  ],
 );
 
 export const bookingCarPasses = mysqlTable(
@@ -175,7 +193,7 @@ export const bookingCarPasses = mysqlTable(
     uniqueIndex("unique_car_pass_allocation").on(t.carPassId),
     index("idx_order_id").on(t.orderId),
     index("idx_allocated_at").on(t.allocatedAt),
-  ]
+  ],
 );
 
 export const customerWaitlist = mysqlTable(
@@ -192,7 +210,7 @@ export const customerWaitlist = mysqlTable(
   (t) => [
     uniqueIndex("user_email_UNIQUE").on(t.userEmail),
     uniqueIndex("user_phone_UNIQUE").on(t.userPhone),
-  ]
+  ],
 );
 
 export const vipTablesInventory = mysqlTable(
@@ -202,13 +220,13 @@ export const vipTablesInventory = mysqlTable(
     tableCode: varchar("table_code", { length: 10 }),
     pool: mysqlEnum("pool", ["reserved", "general"]),
     status: mysqlEnum("status", ["available", "reserved", "sold"]).default(
-      "available"
+      "available",
     ),
     assignedProductId: bigint("assigned_product_id", { mode: "number" }),
     reservedByOrder: bigint("reserved_by_order", { mode: "number" }),
     reservedAt: datetime("reserved_at"),
   },
-  (t) => [uniqueIndex("table_code").on(t.tableCode)]
+  (t) => [uniqueIndex("table_code").on(t.tableCode)],
 );
 
 export const adminAuditLog = mysqlTable("admin_audit_log", {

@@ -12,10 +12,14 @@ export default function PaymentsPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Payments</h1>
-            <p className="text-sm text-muted-foreground mt-1">M-Pesa payment records</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              M-Pesa payment records
+            </p>
           </div>
-          <Link href="/payments/transactions">
-            <Button variant="outline" size="sm">Transactions Log</Button>
+          <Link href="/transactions">
+            <Button variant="outline" size="sm">
+              Transactions Log
+            </Button>
           </Link>
         </div>
         <PaymentsClient />

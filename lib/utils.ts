@@ -17,7 +17,7 @@ export function formatDate(
     day: "2-digit",
     month: "short",
     year: "numeric",
-  }
+  },
 ): string {
   if (!date) return "—";
   return new Date(date).toLocaleDateString("en-KE", opts);
@@ -49,4 +49,21 @@ export function slugify(text: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
+}
+
+export function maskPhone(phone: string | null | undefined): string {
+  if (!phone) return "—";
+  const cleaned = phone.replace(/\s+/g, "");
+  if (cleaned.length <= 6) return cleaned;
+  return (
+    cleaned.slice(0, 3) + "*".repeat(cleaned.length - 6) + cleaned.slice(-3)
+  );
+}
+
+export function maskEmail(email: string | null | undefined): string {
+  if (!email) return "—";
+  const [local, domain] = email.split("@");
+  if (!domain) return email;
+  const visible = local.slice(0, 2);
+  return `${visible}***@${domain}`;
 }

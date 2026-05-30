@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -39,7 +38,11 @@ type Product = {
   categorySection: string | null;
 };
 
-type StockModalState = { productId: number; productName: string; currentStock: number } | null;
+type StockModalState = {
+  productId: number;
+  productName: string;
+  currentStock: number;
+} | null;
 
 export function ProductsClient() {
   const router = useRouter();
@@ -66,26 +69,24 @@ export function ProductsClient() {
     setLoading(false);
   }, [page, search]);
 
-  useEffect(() => { fetchProducts(); }, [fetchProducts]);
-  useEffect(() => { setPage(1); }, [search]);
-
-  async function toggleActive(id: number, current: number) {
-    await fetch(`/api/admin/products/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isActive: !current }),
-    });
+  useEffect(() => {
     fetchProducts();
-  }
+  }, [fetchProducts]);
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   async function saveStock() {
     if (!stockModal) return;
     setSavingStock(true);
-    const res = await fetch(`/api/admin/products/${stockModal.productId}/stock`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ delta: stockDelta, reason: stockReason }),
-    });
+    const res = await fetch(
+      `/api/admin/products/${stockModal.productId}/stock`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ delta: stockDelta, reason: stockReason }),
+      },
+    );
     setSavingStock(false);
     if (res.ok) {
       toast.success("Stock updated");
@@ -109,7 +110,9 @@ export function ProductsClient() {
           </div>
           <div>
             <p className="text-sm font-medium">{row.name}</p>
-            <p className="text-xs text-muted-foreground">{row.categoryName} · {row.shop}</p>
+            <p className="text-xs text-muted-foreground">
+              {row.categoryName} · {row.shop}
+            </p>
           </div>
         </div>
       ),
@@ -119,7 +122,9 @@ export function ProductsClient() {
       header: "Price",
       cell: (row) => (
         <div>
-          <p className="text-sm font-semibold">{formatKES(parseFloat(row.price))}</p>
+          <p className="text-sm font-semibold">
+            {formatKES(parseFloat(row.price))}
+          </p>
           {row.discountPrice && (
             <p className="text-xs text-muted-foreground line-through">
               {formatKES(parseFloat(row.discountPrice))}
@@ -135,14 +140,24 @@ export function ProductsClient() {
         <button
           onClick={(e) => {
             e.stopPropagation();
-            setStockModal({ productId: row.id, productName: row.name, currentStock: row.stock });
+            setStockModal({
+              productId: row.id,
+              productName: row.name,
+              currentStock: row.stock,
+            });
             setStockDelta(0);
             setStockReason("");
           }}
           className="group flex items-center gap-1.5"
         >
           <Badge
-            variant={row.stock === 0 ? "destructive" : row.stock <= 3 ? "outline" : "secondary"}
+            variant={
+              row.stock === 0
+                ? "destructive"
+                : row.stock <= 3
+                  ? "outline"
+                  : "secondary"
+            }
             className="text-xs"
           >
             {row.stock}
@@ -158,17 +173,6 @@ export function ProductsClient() {
         <Badge variant="outline" className="text-xs capitalize">
           {row.categorySection}
         </Badge>
-      ),
-    },
-    {
-      key: "active",
-      header: "Active",
-      cell: (row) => (
-        <Switch
-          checked={!!row.isActive}
-          onCheckedChange={() => toggleActive(row.id, row.isActive ?? 0)}
-          onClick={(e) => e.stopPropagation()}
-        />
       ),
     },
   ];
@@ -189,7 +193,11 @@ export function ProductsClient() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <Button size="sm" onClick={() => router.push("/products/new")} className="ml-auto">
+        <Button
+          size="sm"
+          onClick={() => router.push("/products/new")}
+          className="ml-auto"
+        >
           <Plus className="mr-2 h-4 w-4" /> Add Product
         </Button>
       </motion.div>
@@ -204,27 +212,47 @@ export function ProductsClient() {
         emptyMessage="No products found"
       />
 
-      <Dialog open={!!stockModal} onOpenChange={(o) => !o && setStockModal(null)}>
+      <Dialog
+        open={!!stockModal}
+        onOpenChange={(o) => !o && setStockModal(null)}
+      >
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>Adjust Stock — {stockModal?.productName}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div>
-              <p className="text-xs text-muted-foreground mb-1">Current stock: {stockModal?.currentStock}</p>
+              <p className="text-xs text-muted-foreground mb-1">
+                Current stock: {stockModal?.currentStock}
+              </p>
               <p className="text-sm font-medium">Delta (+/-)</p>
               <div className="flex items-center gap-2 mt-1.5">
-                <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => setStockDelta((d) => d - 1)}>−</Button>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="h-8 w-8"
+                  onClick={() => setStockDelta((d) => d - 1)}
+                >
+                  −
+                </Button>
                 <Input
                   type="number"
                   value={stockDelta}
                   onChange={(e) => setStockDelta(parseInt(e.target.value) || 0)}
                   className="text-center w-20"
                 />
-                <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => setStockDelta((d) => d + 1)}>+</Button>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="h-8 w-8"
+                  onClick={() => setStockDelta((d) => d + 1)}
+                >
+                  +
+                </Button>
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                New stock: {Math.max(0, (stockModal?.currentStock ?? 0) + stockDelta)}
+                New stock:{" "}
+                {Math.max(0, (stockModal?.currentStock ?? 0) + stockDelta)}
               </p>
             </div>
             <div>
@@ -235,7 +263,11 @@ export function ProductsClient() {
                 onChange={(e) => setStockReason(e.target.value)}
               />
             </div>
-            <Button className="w-full" onClick={saveStock} disabled={savingStock || stockDelta === 0}>
+            <Button
+              className="w-full"
+              onClick={saveStock}
+              disabled={savingStock || stockDelta === 0}
+            >
               {savingStock ? "Saving…" : "Save"}
             </Button>
           </div>
